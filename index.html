@@ -1,59 +1,121 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title>3D Room - GitHub Version</title>
+    <meta charset="utf-8" />
+    <title>Interactive 3D Room - Assignment 5</title>
     <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   </head>
   <body>
-    <a-scene>
-      <!-- Sky / Background -->
-      <a-sky color="#ECECEC"></a-sky>
+    <a-scene background="color: #ECECEC" vr-mode-ui="enabled: true">
 
-      <!-- Floor -->
-      <a-plane position="0 0 -4" rotation="-90 0 0" width="8" height="8" color="#D2B48C"></a-plane>
+      <!-- Camera: mouse/gaze + WASD on desktop -->
+      <a-camera position="0 1.6 1" look-controls wasd-controls>
+        <a-cursor fuse="true" fuse-timeout="1200" raycaster="objects: .clickable" color="#FFFFFF"></a-cursor>
+      </a-camera>
 
-      <!-- NEW MODIFICATION 1: Area Rug under the table -->
-      <a-plane position="0 0.01 -4" rotation="-90 0 0" width="3.5" height="2.5" color="#F4A261"></a-plane>
+      <!-- VR controller laser (Quest / Vive) -->
+      <a-entity laser-controls="hand: right" raycaster="objects: .clickable" cursor="rayOrigin: entity"></a-entity>
 
-      <!-- Back Wall (Teal) -->
-      <a-box position="0 2 -8" width="8" height="4" depth="0.2" color="#2A9D8F"></a-box>
+      <!-- Room -->
+      <a-plane id="floor" position="0 0 -4" rotation="-90 0 0" width="8" height="8" color="#D2B48C"></a-plane>
+      <a-plane id="rug" position="0 0.01 -4" rotation="-90 0 0" width="3.5" height="2.5" color="#F4A261"></a-plane>
+      <a-box id="back-wall" position="0 2 -8" width="8" height="4" depth="0.2" color="#2A9D8F"></a-box>
+      <a-box id="left-wall" position="-4 2 -4" rotation="0 90 0" width="8" height="4" depth="0.2" color="#E5E5E5"></a-box>
+      <a-box id="right-wall" position="4 2 -4" rotation="0 90 0" width="8" height="4" depth="0.2" color="#E5E5E5"></a-box>
 
-      <!-- NEW MODIFICATION 2: Framed Wall Art on the Back Wall -->
-      <a-box position="0 2.3 -7.88" width="1.6" height="1.1" depth="0.05" color="#3D2B1F"></a-box>
-      <a-box position="0 2.3 -7.85" width="1.4" height="0.9" depth="0.02" color="#E9C46A"></a-box>
-
-      <!-- Left Wall -->
-      <a-box position="-4 2 -4" rotation="0 90 0" width="8" height="4" depth="0.2" color="#E5E5E5"></a-box>
-
-      <!-- Right Wall -->
-      <a-box position="4 2 -4" rotation="0 90 0" width="8" height="4" depth="0.2" color="#E5E5E5"></a-box>
+      <!-- Wall art -->
+      <a-box id="art-frame" position="0 2.3 -7.88" width="1.6" height="1.1" depth="0.05" color="#3D2B1F"></a-box>
+      <a-box id="art-canvas" position="0 2.3 -7.85" width="1.4" height="0.9" depth="0.02" color="#E9C46A"></a-box>
 
       <!-- Table -->
-      <a-box position="0 0.75 -4" width="1.8" height="0.1" depth="1" color="#8B4513"></a-box>
+      <a-box id="table-top" position="0 0.75 -4" width="1.8" height="0.1" depth="1" color="#8B4513"></a-box>
       <a-cylinder position="-0.75 0.375 -4.4" radius="0.05" height="0.75" color="#5C3317"></a-cylinder>
       <a-cylinder position="0.75 0.375 -4.4" radius="0.05" height="0.75" color="#5C3317"></a-cylinder>
       <a-cylinder position="-0.75 0.375 -3.6" radius="0.05" height="0.75" color="#5C3317"></a-cylinder>
       <a-cylinder position="0.75 0.375 -3.6" radius="0.05" height="0.75" color="#5C3317"></a-cylinder>
 
-      <!-- NEW MODIFICATION 3: Table Lamp -->
+      <!-- Lamp (click to toggle glow) -->
       <a-cylinder position="-0.5 0.85 -4.1" radius="0.12" height="0.1" color="#264653"></a-cylinder>
       <a-cylinder position="-0.5 1.0 -4.1" radius="0.03" height="0.25" color="#264653"></a-cylinder>
-      <a-cone position="-0.5 1.2 -4.1" radius-bottom="0.22" radius-top="0.1" height="0.25" color="#FAF0CA"></a-cone>
+      <a-cone id="lamp-shade" class="clickable" data-action="toggle-lamp" position="-0.5 1.2 -4.1"
+              radius-bottom="0.22" radius-top="0.1" height="0.25"
+              material="color: #FAF0CA; emissive: #FFF3B0; emissiveIntensity: 0.6"></a-cone>
 
-      <!-- Chair (Moved Position) -->
+      <!-- Chair (click to rotate 45°) -->
       <a-entity id="chair" position="1.8 0 -3.2" rotation="0 -35 0">
-        <a-box position="0 0.45 0" width="0.6" height="0.08" depth="0.6" color="#333333"></a-box>
-        <a-box position="0 0.85 -0.26" width="0.6" height="0.75" depth="0.08" color="#333333"></a-box>
+        <a-box id="chair-seat" class="clickable" data-action="rotate-chair" position="0 0.45 0" width="0.6" height="0.08" depth="0.6" color="#333333"></a-box>
+        <a-box id="chair-back" class="clickable" data-action="rotate-chair" position="0 0.85 -0.26" width="0.6" height="0.75" depth="0.08" color="#333333"></a-box>
         <a-cylinder position="-0.25 0.225 -0.25" radius="0.03" height="0.45" color="#111111"></a-cylinder>
         <a-cylinder position="0.25 0.225 -0.25" radius="0.03" height="0.45" color="#111111"></a-cylinder>
         <a-cylinder position="-0.25 0.225 0.25" radius="0.03" height="0.45" color="#111111"></a-cylinder>
         <a-cylinder position="0.25 0.225 0.25" radius="0.03" height="0.45" color="#111111"></a-cylinder>
       </a-entity>
 
-      <!-- Camera & Lighting -->
-      <a-entity position="0 1.6 1"></a-entity>
-      <a-light type="ambient" color="#FFFFFF" intensity="0.7"></a-light>
-      <a-light type="directional" position="2 4 2" intensity="0.6"></a-light>
+      <!-- Control panel -->
+      <a-text value="Click the buttons or objects in the room" align="center" color="#111111" width="2.5" position="0 1.85 -1.2"></a-text>
+
+      <a-box class="clickable" data-action="design-a" position="-1 1.5 -1.2" width="0.9" height="0.35" depth="0.05" color="#2A9D8F">
+        <a-text value="Design A" align="center" color="#FFFFFF" width="1.4" position="0 0 0.03"></a-text>
+      </a-box>
+      <a-box class="clickable" data-action="design-b" position="0 1.5 -1.2" width="0.9" height="0.35" depth="0.05" color="#457B9D">
+        <a-text value="Design B" align="center" color="#FFFFFF" width="1.4" position="0 0 0.03"></a-text>
+      </a-box>
+      <a-box class="clickable" data-action="rotate-chair" position="1 1.5 -1.2" width="0.9" height="0.35" depth="0.05" color="#333333">
+        <a-text value="Rotate Chair" align="center" color="#FFFFFF" width="1.4" position="0 0 0.03"></a-text>
+      </a-box>
     </a-scene>
+
+    <script>
+      // Two design alternatives
+      const themes = {
+        A: { // Warm Modern
+          'floor': '#D2B48C', 'rug': '#F4A261', 'back-wall': '#2A9D8F',
+          'left-wall': '#E5E5E5', 'right-wall': '#E5E5E5', 'table-top': '#8B4513',
+          'chair-seat': '#333333', 'chair-back': '#333333',
+          'art-frame': '#3D2B1F', 'art-canvas': '#E9C46A'
+        },
+        B: { // Cool Minimal
+          'floor': '#EDEAE4', 'rug': '#457B9D', 'back-wall': '#A8DADC',
+          'left-wall': '#F8F9FA', 'right-wall': '#F8F9FA', 'table-top': '#F1FAEE',
+          'chair-seat': '#1D3557', 'chair-back': '#1D3557',
+          'art-frame': '#1D3557', 'art-canvas': '#F1FAEE'
+        }
+      };
+
+      function applyTheme(name) {
+        const t = themes[name];
+        for (const id in t) {
+          document.getElementById(id).setAttribute('material', 'color', t[id]);
+        }
+      }
+
+      let lampOn = true;
+      function toggleLamp() {
+        lampOn = !lampOn;
+        document.getElementById('lamp-shade').setAttribute('material', 'emissiveIntensity', lampOn ? 0.6 : 0);
+      }
+
+      let chairAngle = -35;
+      function rotateChair() {
+        chairAngle += 45;
+        document.getElementById('chair').setAttribute('rotation', `0 ${chairAngle} 0`);
+      }
+
+      const actions = {
+        'design-a': () => applyTheme('A'),
+        'design-b': () => applyTheme('B'),
+        'rotate-chair': rotateChair,
+        'toggle-lamp': toggleLamp
+      };
+
+      window.addEventListener('load', () => {
+        document.querySelectorAll('.clickable').forEach(el => {
+          el.addEventListener('click', () => {
+            const action = actions[el.dataset.action];
+            if (action) action();
+          });
+        });
+      });
+    </script>
   </body>
 </html>
